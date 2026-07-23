@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<!--
+  Quiz de fin de formation
+  « L'entretien des etablissements scolaires et d'accueil de l'enfance »
+  (c) 2026 LL Solutions Conseils - Frederic LE LEZ. Tous droits reserves.
+  Reproduction et diffusion interdites sans autorisation ecrite prealable.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="description" content="Quiz de fin de formation — L'entretien des établissements scolaires et d'accueil de l'enfance. LL Solutions Conseils.">
+<meta name="author" content="Frédéric LE LEZ — LL Solutions Conseils">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B3C42">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quiz formation">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%2315616D%22/><text x=%2250%22 y=%2270%22 font-size=%2258%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Georgia%22>Q</text></svg>">
+<title>Quiz de fin — Entretien des établissements scolaires</title>
+<style>
+  :root{
+    --teal:#15616D; --tealDk:#0B3C42; --mint:#A8DADC; --mintLt:#DCEFEF;
+    --coral:#EE6C4D; --coralLt:#F6A58C; --off:#F5FAFA; --ink:#22333B; --slate:#5C7A7D;
+    --ok:#2E9E5B; --ko:#D64545;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--off);color:var(--ink);
+    font-family:'Segoe UI',Calibri,system-ui,-apple-system,sans-serif;
+    display:flex;justify-content:center;padding:0 0 40px}
+  .app{width:100%;max-width:680px}
+
+  header{background:var(--tealDk);color:#fff;padding:22px 22px 26px;
+    border-radius:0 0 22px 22px;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;
+    background:rgba(255,255,255,.05);right:-70px;top:-90px}
+  .tag{display:inline-block;background:var(--coral);color:#fff;font-weight:700;font-size:12px;
+    letter-spacing:.08em;padding:7px 14px;border-radius:99px}
+  h1{font-family:Cambria,Georgia,serif;font-size:25px;margin:14px 0 6px;line-height:1.2}
+  .sub{color:var(--mint);font-size:14px;margin:0}
+
+  .bar{height:7px;background:#e3ecec;border-radius:99px;margin:18px 22px 0;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:var(--coral);border-radius:99px;transition:width .35s}
+  .count{margin:9px 22px 0;font-size:13px;color:var(--slate);font-weight:600}
+
+  main{padding:14px 22px 0}
+  .card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 4px 16px rgba(11,60,66,.10)}
+  .qn{color:var(--coral);font-weight:800;font-size:12px;letter-spacing:.09em;margin-bottom:8px}
+  .q{font-family:Cambria,Georgia,serif;font-size:20px;font-weight:700;color:var(--teal);
+    line-height:1.32;margin:0 0 18px}
+
+  .opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #e0eaea;
+    border-radius:12px;padding:14px 15px;margin-bottom:10px;font-size:15.5px;color:var(--ink);
+    cursor:pointer;transition:.15s;font-family:inherit;line-height:1.35}
+  .opt:hover:not(:disabled){border-color:var(--mint);background:#fbfdfd}
+  .opt .k{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+    border-radius:50%;background:var(--mintLt);color:var(--teal);font-weight:700;font-size:13px;
+    margin-right:11px;flex:none}
+  .opt.good{border-color:var(--ok);background:#eefaf2}
+  .opt.good .k{background:var(--ok);color:#fff}
+  .opt.bad{border-color:var(--ko);background:#fdeeee}
+  .opt.bad .k{background:var(--ko);color:#fff}
+  .opt:disabled{cursor:default}
+  .row{display:flex;align-items:center}
+
+  .fb{margin-top:14px;padding:13px 15px;border-radius:11px;font-size:14.5px;line-height:1.45;display:none}
+  .fb.show{display:block}
+  .fb.y{background:#eefaf2;border-left:4px solid var(--ok)}
+  .fb.n{background:#fdeeee;border-left:4px solid var(--ko)}
+  .fb b{display:block;margin-bottom:3px}
+
+  .next{width:100%;margin-top:16px;background:var(--teal);color:#fff;border:0;border-radius:12px;
+    padding:15px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;display:none}
+  .next.show{display:block}
+  .next:hover{background:var(--tealDk)}
+
+  /* ---- résultat ---- */
+  .res{text-align:center;padding:30px 22px}
+  .face{width:150px;height:150px;margin:6px auto 18px;display:block}
+  .score{font-family:Cambria,Georgia,serif;font-size:44px;font-weight:700;color:var(--teal);margin:0}
+  .score small{font-size:20px;color:var(--slate);font-weight:400}
+  .lvl{font-size:21px;font-weight:800;margin:12px 0 8px;font-family:Cambria,Georgia,serif}
+  .msg{color:var(--slate);font-size:15.5px;line-height:1.5;margin:0 auto;max-width:430px}
+  .again{margin-top:24px;background:#fff;color:var(--teal);border:2px solid var(--teal);
+    border-radius:12px;padding:13px 26px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+  .again:hover{background:var(--teal);color:#fff}
+  .recap{margin:26px auto 0;text-align:left;max-width:520px}
+  .recap h3{font-family:Cambria,serif;color:var(--teal);font-size:16px;margin:0 0 10px}
+  .ri{display:flex;gap:10px;font-size:13.5px;padding:8px 0;border-bottom:1px solid #e7eeee;color:var(--slate)}
+  .ri .m{flex:none;font-weight:700}
+  .ri .m.y{color:var(--ok)} .ri .m.n{color:var(--ko)}
+
+  footer{text-align:center;color:var(--slate);font-size:10.5px;font-style:italic;margin-top:26px;padding:0 20px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="tag">QUIZ DE FIN DE FORMATION</span>
+    <h1>L’entretien des établissements scolaires et d’accueil de l’enfance</h1>
+    <p class="sub">10 questions · une seule réponse par question</p>
+  </header>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="count" id="count">Question 1 / 10</div>
+  <main id="main"></main>
+  <footer>© LL Solutions Conseils — Frédéric LE LEZ, 2026 · Tous droits réservés</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  { q:"Sur une surface sale, que fait-on en premier ?",
+    o:["On désinfecte, puis on nettoie","On nettoie, puis on désinfecte","On désinfecte seulement","Peu importe l’ordre"],
+    a:1, e:"On ne désinfecte jamais une surface sale : la salissure « protège » les microbes du désinfectant." },
+
+  { q:"Dans une classe ou un bureau, quelles sont les 5 priorités, dans l’ordre ?",
+    o:["Nettoyer, aérer, ranger, vider, essuyer le tableau",
+       "Aérer, ranger, vider la poubelle, essuyer le tableau, puis nettoyer si nécessaire",
+       "Vider, nettoyer, aérer, ranger, essuyer le tableau",
+       "Ranger, nettoyer, désinfecter, aérer, vider"],
+    a:1, e:"Le nettoyage vient en dernier : on ne nettoie pas au milieu du désordre." },
+
+  { q:"Quelles sont les 3 grandes familles de produits de nettoyage ?",
+    o:["Les acides, les neutres, les alcalins","Les détergents, les désinfectants, les cires",
+       "Les liquides, les poudres, les mousses","Les dégraissants, les détartrants, les javels"],
+    a:0, e:"On les classe par leur pH : acides (0–6), neutres (7), alcalins (8–14)." },
+
+  { q:"Quand emploie-t-on un produit ACIDE ?",
+    o:["Pour les salissures grasses","Pour l’entretien courant",
+       "Pour les salissures minérales : calcaire, tartre, rouille","Pour désinfecter les sanitaires"],
+    a:2, e:"L’acide attaque le minéral. Son emploi doit rester l’exception et demande des précautions." },
+
+  { q:"À quoi servent principalement les produits ALCALINS ?",
+    o:["À détartrer","À dégraisser : ils agissent sur les salissures organiques",
+       "À désinfecter","À faire briller les sols"],
+    a:1, e:"Les alcalins (ou bases) sont les dégraissants : gras, huiles, salissures organiques." },
+
+  { q:"De quoi se compose le cercle de Sinner ?",
+    o:["Produit, matériel, surface, agent","Chimie, température, action mécanique, temps",
+       "Nettoyer, rincer, désinfecter, sécher","Eau, savon, brosse, patience"],
+    a:1, e:"Si un facteur baisse (moins de produit), on compense par un autre (plus de temps ou d’action mécanique)." },
+
+  { q:"Qu’est-ce qu’un EPI ?",
+    o:["Un Équipement de Protection Individuelle : gants, lunettes, masque…",
+       "Un Établissement Public Intercommunal","Un Produit d’Entretien Industriel",
+       "Un Emballage Plastique Isolant"],
+    a:0, e:"Ne pas connaître les EPI, c’est s’exposer — et exposer les autres — à des risques." },
+
+  { q:"Le bionettoyage, c’est dans quel ordre ?",
+    o:["Désinfecter, nettoyer, rincer","Nettoyer, désinfecter, rincer",
+       "Nettoyer, rincer, désinfecter","Rincer, nettoyer, désinfecter"],
+    a:2, e:"En milieu sensible : nettoyer → rincer → désinfecter. En contact alimentaire ou enfants, on rince à nouveau puis on laisse sécher à l’air libre." },
+
+  { q:"Dans la phrase de danger H314, que signifie le chiffre 3 ?",
+    o:["Le niveau de gravité, sur 4","La famille du danger : la santé",
+       "Le nombre de pictogrammes à porter","La durée d’exposition maximale"],
+    a:1, e:"H2xx = dangers physiques, H3xx = santé, H4xx = environnement. Les chiffres suivants identifient le danger précis." },
+
+  { q:"Dans le code couleur, quelle couleur pour les cuvettes des sanitaires ?",
+    o:["Le jaune","Le bleu","Le vert","Le rouge"],
+    a:3, e:"Rouge = sanitaires (cuvettes) · Jaune = surfaces sanitaires (lavabos) · Bleu = mobilier et classe · Vert = cuisine et contact alimentaire." },
+];
+
+const LETTERS = ["A","B","C","D"];
+let i = 0, score = 0, locked = false;
+const answers = [];
+const main = document.getElementById("main");
+
+function faceSVG(kind){
+  const col = kind==="sad" ? "#EE6C4D" : kind==="neutral" ? "#F2A65A" : "#2E9E5B";
+  const mouth = kind==="sad"
+    ? '<path d="M38 72 Q60 54 82 72" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>'
+    : kind==="neutral"
+    ? '<line x1="40" y1="68" x2="80" y2="68" stroke="#fff" stroke-width="7" stroke-linecap="round"/>'
+    : '<path d="M38 60 Q60 82 82 60" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>';
+  return `<svg class="face" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img">
+    <circle cx="60" cy="60" r="54" fill="${col}"/>
+    <circle cx="42" cy="46" r="7" fill="#fff"/><circle cx="78" cy="46" r="7" fill="#fff"/>
+    ${mouth}</svg>`;
+}
+
+function render(){
+  const Q = QUESTIONS[i];
+  document.getElementById("count").textContent = `Question ${i+1} / ${QUESTIONS.length}`;
+  document.getElementById("prog").style.width = (i/QUESTIONS.length*100)+"%";
+  locked = false;
+  main.innerHTML = `
+    <div class="card">
+      <div class="qn">QUESTION ${i+1}</div>
+      <p class="q">${Q.q}</p>
+      <div id="opts">${Q.o.map((t,k)=>
+        `<button class="opt" data-k="${k}"><span class="row"><span class="k">${LETTERS[k]}</span><span>${t}</span></span></button>`).join("")}</div>
+      <div class="fb" id="fb"></div>
+      <button class="next" id="next">${i===QUESTIONS.length-1?"Voir mon résultat":"Question suivante"}</button>
+    </div>`;
+  main.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+  document.getElementById("next").onclick = ()=>{ i++; i<QUESTIONS.length ? render() : results(); };
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function choose(k){
+  if(locked) return; locked = true;
+  const Q = QUESTIONS[i], good = k===Q.a;
+  if(good) score++;
+  answers.push(good);
+  main.querySelectorAll(".opt").forEach(b=>{
+    const bk = +b.dataset.k; b.disabled = true;
+    if(bk===Q.a) b.classList.add("good");
+    else if(bk===k) b.classList.add("bad");
+  });
+  const fb = document.getElementById("fb");
+  fb.className = "fb show " + (good?"y":"n");
+  fb.innerHTML = `<b>${good?"Bonne réponse !":"Réponse : "+LETTERS[Q.a]}</b>${Q.e}`;
+  document.getElementById("next").classList.add("show");
+}
+
+function results(){
+  document.getElementById("prog").style.width = "100%";
+  document.getElementById("count").textContent = "Résultat";
+  let kind, lvl, msg, col;
+  if(score<=4){ kind="sad"; col="#EE6C4D"; lvl="À consolider";
+    msg="Les bases ne sont pas encore acquises. Reprenez le support de formation et n’hésitez pas à poser vos questions : c’est en pratiquant qu’on progresse."; }
+  else if(score<=7){ kind="neutral"; col="#F2A65A"; lvl="Acquis";
+    msg="Vous avez retenu l’essentiel. Quelques points restent à affiner — relisez-les et appliquez-les dès demain sur le terrain."; }
+  else { kind="smile"; col="#2E9E5B"; lvl="Maîtrisé";
+    msg="Excellent ! Les notions clés des deux journées sont bien maîtrisées. Vous pouvez travailler en sécurité et transmettre les bons gestes autour de vous."; }
+
+  main.innerHTML = `
+    <div class="card res">
+      ${faceSVG(kind)}
+      <p class="score">${score}<small> / ${QUESTIONS.length}</small></p>
+      <p class="lvl" style="color:${col}">${lvl}</p>
+      <p class="msg">${msg}</p>
+      <div class="recap">
+        <h3>Le détail de vos réponses</h3>
+        ${QUESTIONS.map((Q,k)=>`<div class="ri"><span class="m ${answers[k]?"y":"n"}">${answers[k]?"✔":"✘"}</span><span>${k+1}. ${Q.q}</span></div>`).join("")}
+      </div>
+      <button class="again" onclick="restart()">Recommencer le quiz</button>
+    </div>`;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function restart(){ i=0; score=0; answers.length=0; render(); }
+render();
+</script>
+</body>
+</html>
