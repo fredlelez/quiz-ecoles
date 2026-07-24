@@ -4,6 +4,11 @@
   « L'entretien des etablissements scolaires et d'accueil de l'enfance »
   (c) 2026 LL Solutions Conseils - Frederic LE LEZ. Tous droits reserves.
   Reproduction et diffusion interdites sans autorisation ecrite prealable.
+
+  ---------------------------------------------------------------
+  REGLAGE : coller l'adresse du script Google a la ligne
+            const ENDPOINT = "";
+  ---------------------------------------------------------------
 -->
 <html lang="fr">
 <head>
@@ -75,11 +80,23 @@
   .next.show{display:block}
   .next:hover{background:var(--tealDk)}
 
-  /* ---- résultat ---- */
+  .intro p.lead{font-size:15.5px;line-height:1.5;color:var(--slate);margin:0 0 18px}
+  label{display:block;font-weight:700;font-size:13.5px;color:var(--teal);margin:0 0 6px}
+  input[type=text]{width:100%;border:2px solid #e0eaea;border-radius:12px;padding:14px 15px;
+    font-size:16px;font-family:inherit;color:var(--ink);margin-bottom:16px;background:#fff}
+  input[type=text]:focus{outline:0;border-color:var(--teal)}
+  .hint{font-size:12.5px;color:var(--slate);margin:-10px 0 18px;font-style:italic}
+  .start{width:100%;background:var(--coral);color:#fff;border:0;border-radius:12px;padding:16px;
+    font-size:16.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .start:hover{background:#d95c3f}
+  .err{color:var(--ko);font-size:13.5px;font-weight:600;margin:10px 0 0;display:none}
+  .err.show{display:block}
+
   .res{text-align:center;padding:30px 22px}
   .face{width:150px;height:150px;margin:6px auto 18px;display:block}
   .score{font-family:Cambria,Georgia,serif;font-size:44px;font-weight:700;color:var(--teal);margin:0}
   .score small{font-size:20px;color:var(--slate);font-weight:400}
+  .who{font-size:14px;color:var(--slate);margin:2px 0 0}
   .lvl{font-size:21px;font-weight:800;margin:12px 0 8px;font-family:Cambria,Georgia,serif}
   .msg{color:var(--slate);font-size:15.5px;line-height:1.5;margin:0 auto;max-width:430px}
   .again{margin-top:24px;background:#fff;color:var(--teal);border:2px solid var(--teal);
@@ -90,6 +107,10 @@
   .ri{display:flex;gap:10px;font-size:13.5px;padding:8px 0;border-bottom:1px solid #e7eeee;color:var(--slate)}
   .ri .m{flex:none;font-weight:700}
   .ri .m.y{color:var(--ok)} .ri .m.n{color:var(--ko)}
+  .sent{margin:20px auto 0;font-size:13px;padding:11px 14px;border-radius:10px;max-width:430px;line-height:1.4}
+  .sent.wait{background:var(--mintLt);color:var(--teal)}
+  .sent.done{background:#eefaf2;color:#1d7a44}
+  .sent.fail{background:#fdeeee;color:var(--ko)}
 
   footer{text-align:center;color:var(--slate);font-size:10.5px;font-style:italic;margin-top:26px;padding:0 20px}
 </style>
@@ -102,12 +123,20 @@
     <p class="sub">10 questions · une seule réponse par question</p>
   </header>
   <div class="bar"><i id="prog"></i></div>
-  <div class="count" id="count">Question 1 / 10</div>
+  <div class="count" id="count">Identification</div>
   <main id="main"></main>
   <footer>© LL Solutions Conseils — Frédéric LE LEZ, 2026 · Tous droits réservés</footer>
 </div>
 
 <script>
+/* ======================================================================
+   REGLAGE — coller entre les guillemets l'adresse du script Google.
+   Elle ressemble a : https://script.google.com/macros/s/AKfycb....../exec
+   Tant que la ligne reste vide, le quiz marche mais n'envoie rien.
+   ====================================================================== */
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbzz4HxLCW8U1WaspYUCW54bftyZnkGsHd5LxXQJoOxnJr5_dk8zwX3yrZdTOMxSNpH2pQ/exec";
+/* ====================================================================== */
+
 const QUESTIONS = [
   { q:"Sur une surface sale, que fait-on en premier ?",
     o:["On désinfecte, puis on nettoie","On nettoie, puis on désinfecte","On désinfecte seulement","Peu importe l’ordre"],
@@ -163,9 +192,50 @@ const QUESTIONS = [
 
 const LETTERS = ["A","B","C","D"];
 let i = 0, score = 0, locked = false;
+let nom = "", etab = "";
 const answers = [];
 const main = document.getElementById("main");
+const elCount = document.getElementById("count");
+const elProg = document.getElementById("prog");
 
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* ---------------- écran d'identification ---------------- */
+function intro(){
+  elCount.textContent = "Identification";
+  elProg.style.width = "0%";
+  main.innerHTML = `
+    <div class="card intro">
+      <p class="lead">Ce quiz clôture les deux journées de formation. Il comporte
+      <b>10 questions</b> et dure environ <b>5 minutes</b>. Vous verrez votre résultat
+      à la fin, et il sera transmis au formateur.</p>
+      <label for="nom">Votre nom et prénom</label>
+      <input type="text" id="nom" autocomplete="name" placeholder="Ex. : Marie Dupont">
+      <label for="etab">Votre établissement <span style="font-weight:400;color:var(--slate)">(facultatif)</span></label>
+      <input type="text" id="etab" placeholder="Ex. : École Jean Moulin">
+      <p class="hint">Ces informations servent uniquement au suivi pédagogique de la formation.</p>
+      <button class="start" id="go">Commencer le quiz</button>
+      <p class="err" id="err">Merci d’indiquer votre nom et prénom.</p>
+    </div>`;
+  const go = document.getElementById("go");
+  go.onclick = () => {
+    const v = document.getElementById("nom").value.trim();
+    if (v.length < 2){ document.getElementById("err").classList.add("show"); return; }
+    nom = v;
+    etab = document.getElementById("etab").value.trim();
+    i = 0; score = 0; answers.length = 0;
+    render();
+  };
+  document.getElementById("nom").addEventListener("keydown", e => {
+    if (e.key === "Enter") go.click();
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------------- bonshommes ---------------- */
 function faceSVG(kind){
   const col = kind==="sad" ? "#EE6C4D" : kind==="neutral" ? "#F2A65A" : "#2E9E5B";
   const mouth = kind==="sad"
@@ -179,10 +249,11 @@ function faceSVG(kind){
     ${mouth}</svg>`;
 }
 
+/* ---------------- questions ---------------- */
 function render(){
   const Q = QUESTIONS[i];
-  document.getElementById("count").textContent = `Question ${i+1} / ${QUESTIONS.length}`;
-  document.getElementById("prog").style.width = (i/QUESTIONS.length*100)+"%";
+  elCount.textContent = `Question ${i+1} / ${QUESTIONS.length}`;
+  elProg.style.width = (i/QUESTIONS.length*100)+"%";
   locked = false;
   main.innerHTML = `
     <div class="card">
@@ -214,9 +285,10 @@ function choose(k){
   document.getElementById("next").classList.add("show");
 }
 
+/* ---------------- résultat + envoi ---------------- */
 function results(){
-  document.getElementById("prog").style.width = "100%";
-  document.getElementById("count").textContent = "Résultat";
+  elProg.style.width = "100%";
+  elCount.textContent = "Résultat";
   let kind, lvl, msg, col;
   if(score<=4){ kind="sad"; col="#EE6C4D"; lvl="À consolider";
     msg="Les bases ne sont pas encore acquises. Reprenez le support de formation et n’hésitez pas à poser vos questions : c’est en pratiquant qu’on progresse."; }
@@ -229,8 +301,10 @@ function results(){
     <div class="card res">
       ${faceSVG(kind)}
       <p class="score">${score}<small> / ${QUESTIONS.length}</small></p>
+      <p class="who">${escapeHtml(nom)}${etab ? " · " + escapeHtml(etab) : ""}</p>
       <p class="lvl" style="color:${col}">${lvl}</p>
       <p class="msg">${msg}</p>
+      <div class="sent wait" id="sent">Envoi de votre résultat au formateur…</div>
       <div class="recap">
         <h3>Le détail de vos réponses</h3>
         ${QUESTIONS.map((Q,k)=>`<div class="ri"><span class="m ${answers[k]?"y":"n"}">${answers[k]?"✔":"✘"}</span><span>${k+1}. ${Q.q}</span></div>`).join("")}
@@ -238,10 +312,42 @@ function results(){
       <button class="again" onclick="restart()">Recommencer le quiz</button>
     </div>`;
   window.scrollTo({top:0,behavior:"smooth"});
+  send(lvl);
 }
 
-function restart(){ i=0; score=0; answers.length=0; render(); }
-render();
+function send(lvl){
+  const box = document.getElementById("sent");
+  if(!ENDPOINT){
+    box.className = "sent done";
+    box.textContent = "Résultat affiché. Pensez à le montrer à votre formateur.";
+    return;
+  }
+  const data = {
+    nom: nom,
+    etablissement: etab,
+    score: score,
+    total: QUESTIONS.length,
+    niveau: lvl,
+    detail: answers.map(a => a ? "OK" : "X").join(" "),
+    date: new Date().toLocaleString("fr-FR")
+  };
+  fetch(ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(data)
+  })
+  .then(() => {
+    box.className = "sent done";
+    box.textContent = "✔ Votre résultat a bien été transmis au formateur.";
+  })
+  .catch(() => {
+    box.className = "sent fail";
+    box.textContent = "L’envoi n’a pas fonctionné (connexion ?). Montrez simplement votre écran au formateur.";
+  });
+}
+
+function restart(){ intro(); }
+intro();
 </script>
 </body>
 </html>
